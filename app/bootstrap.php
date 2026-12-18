@@ -1,6 +1,6 @@
 <?php
 $cfg = require __DIR__ . '/config.php';
-foreach (['host' => 'TERAPIS_DB_HOST', 'name' => 'TERAPIS_DB_NAME', 'user' => 'TERAPIS_DB_USER', 'pass' => 'TERAPIS_DB_PASS'] as $k => $env) {
+foreach (['host' => 'DB_HOST', 'port' => 'DB_PORT', 'name' => 'DB_NAME', 'user' => 'DB_USER', 'pass' => 'DB_PASS'] as $k => $env) {
     if (getenv($env) !== false) $cfg['db_' . $k] = getenv($env);
 }
 date_default_timezone_set($cfg['timezone'] ?? 'Asia/Jakarta');
