@@ -5,6 +5,7 @@ require __DIR__ . '/app/therapists.php';
 require __DIR__ . '/app/attendance.php';
 require __DIR__ . '/app/schedule.php';
 require __DIR__ . '/app/requests.php';
+require __DIR__ . '/app/admin_api.php';
 
 security_headers();
 start_session();
@@ -58,6 +59,13 @@ try {
     if (preg_match('#^/api/files/(leave|absence)/(\d+)$#', $path, $m) && $method === 'GET') api_file($m[1], (int) $m[2]);
 
     http_response_code(404);
+    if ($method === 'GET' && $path === '/api/admin/dashboard') api_admin_dashboard();
+    if ($method === 'GET' && $path === '/api/treatments') api_treatments_list();
+    if ($method === 'GET' && $path === '/api/customers') api_customers_list();
+    if ($path === '/api/bookings') {
+    if ($method === 'GET') api_bookings_list();
+    if ($method === 'POST') api_bookings_create();
+}
     if (strpos($path, '/api/') === 0) json_out(['error' => 'Tidak ditemukan.'], 404);
     header('Content-Type: text/plain; charset=utf-8');
     echo 'Halaman tidak ditemukan.';
