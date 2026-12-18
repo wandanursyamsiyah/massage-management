@@ -14,7 +14,7 @@
       "dest": "/js/$1"
     },
     {
-      "src": "/setup.php",
+      "src": "/(api/)?setup\\.php",
       "dest": "/api/setup.php"
     },
     {
