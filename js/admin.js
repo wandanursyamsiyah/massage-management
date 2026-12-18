@@ -110,12 +110,6 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadDashboard();
-    loadTreatments();
-    loadCustomers();
-  });
-
   function showView(viewId) {
     const target = document.getElementById('v-' + viewId);
     if (!target) return;
@@ -142,34 +136,38 @@
     if (viewId === 'master-pelanggan') loadCustomers();
   }
 
-  // Tangani klik menu sidebar (<a href="#...">)
+  // Tangani klik menu sidebar (<a href="#...">) & tombol data-go="..."
+  // Pakai true (capture phase) + stopPropagation agar tidak dibajak js/app.js
   document.addEventListener('click', (e) => {
     const link = e.target.closest('aside nav a[href^="#"]');
     if (link) {
       e.preventDefault();
+      e.stopPropagation();
       const id = link.getAttribute('href').slice(1);
-      window.location.hash = id;
+      history.replaceState(null, '', '#' + id);
       showView(id);
       return;
     }
 
-    // Tangani tombol navigasi internal (data-go="...")
     const btn = e.target.closest('[data-go]');
     if (btn) {
       e.preventDefault();
+      e.stopPropagation();
       const id = btn.getAttribute('data-go');
-      window.location.hash = id;
+      history.replaceState(null, '', '#' + id);
       showView(id);
     }
-  });
+  }, true);
 
-  // Tangani perubahan hash / refresh halaman pada menu tertentu
   window.addEventListener('hashchange', () => {
     const id = window.location.hash.replace('#', '') || 'dashboard';
     showView(id);
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    loadDashboard();
+    loadTreatments();
+    loadCustomers();
     const initial = window.location.hash.replace('#', '') || 'dashboard';
     showView(initial);
   });
