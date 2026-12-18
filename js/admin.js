@@ -115,4 +115,62 @@
     loadTreatments();
     loadCustomers();
   });
+
+  function showView(viewId) {
+    const target = document.getElementById('v-' + viewId);
+    if (!target) return;
+
+    // Sembunyikan semua section, lalu tampilkan yang dipilih
+    document.querySelectorAll('main .view').forEach((sec) => {
+      sec.hidden = true;
+    });
+    target.hidden = false;
+
+    // Tandai menu sidebar yang aktif
+    document.querySelectorAll('aside nav a').forEach((a) => {
+      const covers = (a.getAttribute('data-covers') || '').split(' ');
+      if (covers.includes(viewId) || a.getAttribute('href') === '#' + viewId) {
+        a.classList.add('on');
+      } else {
+        a.classList.remove('on');
+      }
+    });
+
+    // Muat ulang data jika membuka halaman terkait
+    if (viewId === 'dashboard') loadDashboard();
+    if (viewId === 'master-treatment') loadTreatments();
+    if (viewId === 'master-pelanggan') loadCustomers();
+  }
+
+  // Tangani klik menu sidebar (<a href="#...">)
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('aside nav a[href^="#"]');
+    if (link) {
+      e.preventDefault();
+      const id = link.getAttribute('href').slice(1);
+      window.location.hash = id;
+      showView(id);
+      return;
+    }
+
+    // Tangani tombol navigasi internal (data-go="...")
+    const btn = e.target.closest('[data-go]');
+    if (btn) {
+      e.preventDefault();
+      const id = btn.getAttribute('data-go');
+      window.location.hash = id;
+      showView(id);
+    }
+  });
+
+  // Tangani perubahan hash / refresh halaman pada menu tertentu
+  window.addEventListener('hashchange', () => {
+    const id = window.location.hash.replace('#', '') || 'dashboard';
+    showView(id);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const initial = window.location.hash.replace('#', '') || 'dashboard';
+    showView(initial);
+  });
 })();
