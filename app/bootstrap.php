@@ -32,6 +32,30 @@ function security_headers() {
     header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
 }
 
+session_set_save_handler(
+        function () { return true; },
+        function () { return true; },
+        function ($id) {
+            $st = db()->prepare('SELECT data FROM sessions WHERE id = ? AND updated_at > ?');
+            $st->execute([$id, time() - 28800]);
+            $d = $st->fetchColumn();
+            return $d === false ? '' : (string) $d;
+        },
+        function ($id, $data) {
+            $st = db()->prepare('REPLACE INTO sessions (id, data, updated_at) VALUES (?, ?, ?)');
+            return $st->execute([$id, $data, time()]);
+        },
+        function ($id) {
+            $st = db()->prepare('DELETE FROM sessions WHERE id = ?');
+            return $st->execute([$id]);
+        },
+        function ($max) {
+            $st = db()->prepare('DELETE FROM sessions WHERE updated_at < ?');
+            return $st->execute([time() - $max]);
+        }
+    );
+    register_shutdown_function('session_write_close');
+
 function start_session() {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     ini_set('session.use_strict_mode', '1');
